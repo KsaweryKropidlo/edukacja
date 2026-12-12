@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interaktywna lekcja fizyki o rzucie ukośnym.">
+  <title>Rzut ukośny — interaktywna lekcja</title>
+  <style>
+    :root { --ink:#17233c; --muted:#586781; --blue:#345be8; --paper:#f3f6fc; --line:#dce4f1; }
+    * { box-sizing:border-box; scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.65 system-ui,sans-serif; }
+    header { color:white; background:linear-gradient(120deg,#172b60,#4055b0); }
+    .wrap { width:min(100% - 2rem,1000px); margin:auto; }
+    .hero { padding:3.5rem 0 2.5rem; }
+    h1 { margin:.2rem 0; font-size:clamp(2rem,6vw,3.8rem); line-height:1.1; }
+    .hero p { color:#e0e6ff; max-width:650px; }
+    nav { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; padding:0 0 1rem; }
+    nav a { color:white; font-weight:650; text-underline-offset:.2em; }
+    main { padding:1.5rem 0 3rem; }
+    section { scroll-margin-top:1rem; margin-bottom:1rem; padding:clamp(1.2rem,4vw,2rem); border:1px solid var(--line); border-radius:18px; background:white; box-shadow:0 8px 26px #1a2d5a0d; }
+    h2 { margin:0 0 .7rem; font-size:1.55rem; }
+    .muted { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; }
+    .tile { padding:1rem; border-radius:12px; background:#f2f5fc; }
+    .formula { padding:.9rem; border-left:4px solid var(--blue); background:#f5f7ff; font-size:1.1rem; overflow-wrap:anywhere; }
+    .lab { display:grid; grid-template-columns:minmax(230px,.8fr) 1.2fr; gap:1.2rem; align-items:center; }
+    label { display:flex; justify-content:space-between; gap:.5rem; font-weight:650; }
+    input[type=range] { width:100%; accent-color:var(--blue); }
+    output { color:var(--blue); }
+    button { padding:.65rem .95rem; border:0; border-radius:9px; color:white; background:var(--blue); font:inherit; font-weight:700; cursor:pointer; }
+    button:focus-visible,input:focus-visible,a:focus-visible { outline:3px solid #ffbf47; outline-offset:3px; }
+    canvas { width:100%; height:260px; display:block; border-radius:12px; background:#f8faff; }
+    .readout { font-weight:700; color:var(--blue); }
+    footer { padding:1rem; border-top:1px solid var(--line); color:var(--muted); text-align:center; }
+    @media(max-width:700px) { .grid,.lab { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <p>LEKCJA FIZYKI · MECHANIKA</p><h1>Rzut ukośny</h1>
+      <p>Jak daleko poleci piłka? Poznaj ruch w dwóch wymiarach i sprawdź, jak kąt oraz prędkość zmieniają tor.</p>
+    </div>
+    <nav class="wrap" aria-label="Nawigacja lekcji"><a href="#cele">Cele</a><a href="#model">Model</a><a href="#laboratorium">Laboratorium</a><a href="#wnioski">Wnioski</a></nav>
+  </header>
+  <main class="wrap">
+    <section id="cele"><h2>Po tej lekcji potrafisz</h2><div class="grid">
+      <div class="tile"><strong>Rozdzielić ruch</strong><p class="muted">Poziomo piłka porusza się ruchem jednostajnym.</p></div>
+      <div class="tile"><strong>Opisać pion</strong><p class="muted">W pionie działa przyspieszenie grawitacyjne skierowane w dół.</p></div>
+      <div class="tile"><strong>Przewidywać tor</strong><p class="muted">W idealnym modelu tor jest parabolą.</p></div>
+    </div></section>
+    <section id="model"><h2>Model matematyczny</h2>
+      <p>Zakładamy brak oporu powietrza. Prędkość początkową rozkładamy na składowe poziomą i pionową:</p>
+      <p class="formula">vₓ = v₀ cos(α) &nbsp; · &nbsp; vᵧ = v₀ sin(α) − gt</p>
+      <p class="formula">x(t) = v₀ cos(α)t &nbsp; · &nbsp; y(t) = v₀ sin(α)t − ½gt²</p>
+      <p class="muted">Dla startu i lądowania na tej samej wysokości zasięg jest największy przy kącie 45° (gdy pomijamy opór i różnicę wysokości).</p>
+    </section>
+    <section id="laboratorium"><h2>Laboratorium: zmień parametry</h2>
+      <div class="lab"><div>
+        <p>Ustaw prędkość i kąt, a następnie uruchom animację.</p>
+        <p><label for="speed">Prędkość początkowa <output id="speed-out">25 m/s</output></label><input id="speed" type="range" min="10" max="40" value="25"></p>
+        <p><label for="angle">Kąt wyrzutu <output id="angle-out">45°</output></label><input id="angle" type="range" min="10" max="80" value="45"></p>
+        <button id="animate" type="button">Uruchom animację</button>
+        <p class="readout" id="results" aria-live="polite"></p>
+      </div><canvas id="plot" aria-label="Animowany tor piłki w rzucie ukośnym"></canvas></div>
+    </section>
+    <section id="wnioski"><h2>Sprawdź swoje przewidywanie</h2>
+      <p>Co stanie się z zasięgiem, gdy zwiększysz kąt z 30° do 60°, nie zmieniając prędkości?</p>
+      <details><summary>Pokaż wskazówkę</summary><p class="muted">Dla rzutu z poziomu oba kąty dają taki sam zasięg w modelu bez oporu, ponieważ sin(60°) = sin(120°).</p></details>
+      <p class="muted">Pamiętaj: rzeczywisty ruch powietrzem jest bardziej złożony — opór powietrza zmienia tor.</p>
+    </section>
+  </main>
+  <footer>Interaktywna lekcja fizyki · Rzut ukośny</footer>
+  <script>
+    (() => {
+      const speed = document.querySelector("#speed"), angle = document.querySelector("#angle");
+      const canvas = document.querySelector("#plot"), ctx = canvas.getContext("2d");
+      let t = 0, running = false, previous = 0, raf;
+      const g = 9.81;
+      function values() {
+        const v = Number(speed.value), a = Number(angle.value) * Math.PI / 180;
+        const vx = v * Math.cos(a), vy = v * Math.sin(a), flight = 2 * vy / g;
+        return { v, a, vx, vy, flight, range: vx * flight, max: vy * vy / (2 * g) };
+      }
+      function render() {
+        const m = values(), w = canvas.clientWidth, h = 260, pad = 28, ratio = devicePixelRatio || 1;
+        const xmax = Math.max(m.range * 1.12, 1), ymax = Math.max(m.max * 1.2, 1);
+        canvas.width = Math.round(w * ratio); canvas.height = h * ratio; ctx.setTransform(ratio,0,0,ratio,0,0);
+        const X = (x) => pad + (w - 2 * pad) * x / xmax, Y = (y) => h - pad - (h - 2 * pad) * y / ymax;
+        ctx.clearRect(0,0,w,h); ctx.strokeStyle="#dce4f1"; ctx.beginPath(); ctx.moveTo(pad,h-pad); ctx.lineTo(w-pad,h-pad); ctx.stroke();
+        ctx.strokeStyle="#345be8"; ctx.lineWidth=3; ctx.beginPath();
+        for(let i=0;i<=80;i++){const u=m.flight*i/80,x=m.vx*u,y=Math.max(0,m.vy*u-g*u*u/2);if(!i)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}
+        ctx.stroke(); const now=Math.min(t,m.flight), x=m.vx*now, y=Math.max(0,m.vy*now-g*now*now/2);
+        ctx.fillStyle="#ea6a54";ctx.beginPath();ctx.arc(X(x),Y(y),7,0,Math.PI*2);ctx.fill();
+        document.querySelector("#results").textContent=`Czas lotu: ${m.flight.toFixed(2)} s · Zasięg: ${m.range.toFixed(1)} m · Wysokość maks.: ${m.max.toFixed(1)} m`;
+      }
+      function update(){document.querySelector("#speed-out").textContent=`${speed.value} m/s`;document.querySelector("#angle-out").textContent=`${angle.value}°`;t=0;running=false;document.querySelector("#animate").textContent="Uruchom animację";render();}
+      speed.addEventListener("input",update);angle.addEventListener("input",update);
+      document.querySelector("#animate").addEventListener("click",()=>{if(t>=values().flight)t=0;running=!running;document.querySelector("#animate").textContent=running?"Pauza":"Uruchom animację";});
+      function tick(now){const dt=Math.min((now-previous)/1000,.05);previous=now;if(running){t+=dt;if(t>=values().flight){t=values().flight;running=false;document.querySelector("#animate").textContent="Uruchom animację";}}render();raf=requestAnimationFrame(tick);}
+      window.addEventListener("resize",render);window.addEventListener("pagehide",()=>cancelAnimationFrame(raf),{once:true});update();previous=performance.now();raf=requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
